@@ -17,6 +17,16 @@ RUN python3 -m venv /opt/dl \
  && rm -rf /opt/dl /app/.cache \
  && chmod +x /app/start.sh /app/api/scripts/hydradb.sh /app/api/bin/graph-node
 
+# API code fixes made after the bundle was published: swap in api/clew from a pinned commit of the
+# public GitHub repo, so a code-only change doesn't need a new 1 GB bundle upload. Bump CODE_REV to ship one.
+ARG CODE_REPO=CallmeMranonymous/clew
+ARG CODE_REV=f5a935299162bb275f8182270a00356ad72a75b9
+RUN rm -rf /app/api/clew && mkdir -p /app/api/clew && python3 -c "import io,tarfile,urllib.request; \
+r,s='${CODE_REPO}','${CODE_REV}'; n=r.split('/')[1]; p=f'{n}-{s}/api/clew/'; \
+t=tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen(f'https://codeload.github.com/{r}/tar.gz/{s}').read())); \
+ms=[m for m in t.getmembers() if m.name.startswith(p) and m.isfile()]; [setattr(m,'name',m.name[len(p):]) for m in ms]; \
+assert ms, 'no api/clew files at CODE_REV'; t.extractall('/app/api/clew', members=ms, filter='data'); print(len(ms), 'files from', s)"
+
 RUN python3 -m venv /app/.venv && /app/.venv/bin/pip install --no-cache-dir /app/api
 ENV PATH=/app/.venv/bin:$PATH
 
