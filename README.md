@@ -5,6 +5,10 @@ knowledge graph on **HydraDB** with **SelfGraph**, answers questions by walking 
 every claim with a stored relation or an exact quoted passage. When the sources don't establish
 something, it says so and names what is missing.
 
+**Live demo: https://clew-intel.vercel.app** (API: https://clew-api-15ic.onrender.com/health). Pick the
+*MultiHop-RAG corpus* workspace to ask the benchmark's own questions. The API runs on a free instance
+that sleeps when idle, so the first request can take about a minute.
+
 - `web/`: the UI (Next.js). Answers are shown claim by claim, each with markers that open the
   relation or the quoted passage, down to the highlighted span in the article.
 - `api/`: the API (FastAPI on HydraDB + SelfGraph), extraction, the question planner and the verifier.
