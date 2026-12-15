@@ -26,25 +26,49 @@ const SEGMENTS = [
   { src: "title.mp4", vo: [[0.8, 4.9, "A clew is a ball of thread. It's how you get out of a labyrinth."]] },
   { src: "take-hero.mp4", in: hero.idle - 1.0, out: hero.asked + 0.25, corner: "live site · <b>no cache</b>", vo: [[0.3, 3.4, "Same question. Same text, same model."]] },
   { src: "take-hero.mp4", in: hero.asked + 0.25, out: hero.answered - 0.1, speed: WAIT / 4.0, corner: `real wait <b>${WAIT.toFixed(1)} s</b> · shown faster`,
-    vo: [[0.1, 4.0, "Before any question, every article went into a graph: publisher, date, entities, facts."]] },
+    vo: [[0.1, 4.0, "Every article was already in a graph: publisher, date, entities, facts."]] },
   { src: "take-hero.mp4", in: hero.answered - 0.1, out: hero.answered + 5.9,
-    vo: [[0.2, 6.0, "Both sources, both dates: Sporting News on 7 October, The Roar on 12 November. So: yes."]] },
+    vo: [[0.2, 6.0, "Sporting News on 7 October. The Roar on 12 November. So: yes."]] },
   { src: "take-hero.mp4", in: hero.answered + 5.9, out: hero.planner_end + 0.3, crop: { x: 1170, y: [150, 640], w: 740, h: 416 },
     vo: [[0.3, 4.2, "It didn't look for text like the question."], [4.2, 8.6, "It asked for Sporting News on Cincinnati, then The Roar on Villa, bounded by date."], [8.6, 12.0, "Vector search can only ask: what looks similar?"]] },
   { src: "take-hero.mp4", in: hero.planner_end + 0.3, out: hero.context_click, crop: { x: 700, y: 40, w: 1220, h: 686 },
     vo: [[0.6, 7.5, "Every claim opens the passage it rests on…"]] },
   { src: "take-hero.mp4", in: hero.context_click, out: hero.context_held + 0.2, freeze: 1.0, crop: { x: 40, y: 240, w: 1200, h: 675 },
     vo: [[0.4, 5.8, "…and every passage opens the original article, at that exact sentence."]] },
-  { src: "refuse.mp4", vo: [[0.4, 6.0, "When the benchmark has no answer, Clew says so: 99% of the time, the same as RAG."], [6.0, 9.5, "When there is an answer, it gives up half as often."],
+  { src: "refuse.mp4", cut: 13.6, vo: [[0.4, 6.0, "With no answer to find, Clew says so 99% of the time, like RAG."], [6.0, 9.5, "When there is an answer, it gives up half as often."],
     [9.5, 14.8, "It still refuses too much: half its refusals had an answer."]] },
-  { src: "acc.mp4", vo: [[0.3, 5.9, "On the whole test split, same text and same model: 75.4% against 68.2%."]] },
+  { src: "acc.mp4", vo: [[0.3, 5.9, "Same text, same model: 75.4% against 68.2%."]] },
   { src: "types.mp4", vo: [[0.3, 4.8, "Simple lookups: a tie. No-answer questions: a tie."], [4.8, 9.9, "The gain is in comparisons and timelines, which is what news questions are."]] },
   { src: "cost.mp4", vo: [[0.2, 5.9, "Four times the cost, six times slower: under half a cent and ten seconds, and you can check it."]] },
   { src: "term.mp4", vo: [[0.2, 2.9, "Every number reruns with one command."]] },
   { src: "take-dates.mp4", in: dates.timeline - 0.5, out: dates.timeline + 9.0, corner: "<b>fictional sample data</b>",
-    vo: [[0.2, 4.6, "Clew is for teams paid to be right about who did what, and when."], [4.6, 9.5, "We'll sell it per seat plus ingestion volume, starting with adverse-media screening for KYC and sanctions…"]] },
-  { src: "end.mp4", vo: [[0.0, 3.0, "…where a missed link is a fine."]] },
+    vo: [[0.2, 4.6, "Clew is for teams paid to be right about who did what, and when."], [4.6, 9.5, "Priced per seat plus ingestion, starting with adverse-media screening for KYC and sanctions…"]] },
+  { src: "end.mp4", cut: 3.6, vo: [[0.0, 3.0, "…where a missed link is a fine."]] },
 ];
+
+// Narration from demo/voice.py, if it has been generated. The picture is fitted to the voice: lines
+// keep their natural pace, a segment holds its last frame (or, for the sped-up wait, runs a little
+// slower) when its lines need more room, and captions follow the spoken timing.
+const VOICE_JSON = path.join(OUT, "voice", "lines.json");
+const VOICE = fs.existsSync(VOICE_JSON) ? JSON.parse(fs.readFileSync(VOICE_JSON)).lines : null;
+const GAP = 0.15, TAIL = 0.35;
+function layout(s) {
+  const natural = s.in !== undefined ? (s.out - s.in) / (s.speed || 1) + (s.freeze || 0) : (s.cut ?? dur(path.join(OUT, s.src)));
+  if (!VOICE) { s.timed = s.vo.map(([a, b, text]) => [a, b, text, null]); return; }
+  let prev = -Infinity;
+  s.timed = s.vo.map(([a, , text]) => {
+    const v = VOICE[text];
+    if (!v) throw new Error(`no voice for: ${text} (rerun demo/voice.py)`);
+    const st = Math.max(a, prev + GAP);
+    prev = st + v.dur;
+    return [st, prev, text, v.file];
+  });
+  const need = prev + TAIL;
+  if (need > natural) {
+    if (s.speed) s.speed = (s.out - s.in) / (need - (s.freeze || 0));
+    else s.freeze = (s.freeze || 0) + (need - natural);
+  }
+}
 
 function ff(args) { execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args]); }
 function dur(file) { return Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString()); }
@@ -73,6 +97,7 @@ function buildSegment(s, i, withVo) {
   const take = s.src.startsWith("take-");
   const inputs = [];
   if (s.in !== undefined) inputs.push("-ss", s.in.toFixed(3), "-to", s.out.toFixed(3));
+  else if (s.cut) inputs.push("-t", String(s.cut)); // a rendered scene, ended early
   inputs.push("-i", path.join(OUT, s.src));
   const chain = [];
   if (s.crop) {
@@ -89,7 +114,7 @@ function buildSegment(s, i, withVo) {
   let last = "b0", idx = 1;
   const overlays = [];
   if (s.cornerFile) overlays.push([s.cornerFile, 0, 999]);
-  if (withVo) s.vo.forEach(([a, b], j) => overlays.push([s.capFiles[j], a, b]));
+  if (withVo) s.timed.forEach(([a, b], j) => overlays.push([s.capFiles[j], a, b]));
   for (const [file, a, b] of overlays) {
     inputs.push("-i", file);
     graph += `;[${last}][${idx}:v]overlay=0:0:enable='between(t,${a},${(b - 0.034).toFixed(3)})'[b${idx}]`; // end a frame early: no overlap at handovers
@@ -105,6 +130,12 @@ function srtTime(t) {
 }
 
 (async () => {
+  // `node demo/edit.js --lines` lists the narration lines for demo/voice.py.
+  if (process.argv[2] === "--lines") {
+    fs.writeFileSync(path.join(OUT, "lines.json"), JSON.stringify(SEGMENTS.flatMap((s) => s.vo.map((v) => v[2])), null, 1));
+    return console.log("->", path.join(OUT, "lines.json"));
+  }
+  SEGMENTS.forEach(layout);
   await renderCaptions();
   fs.rmSync(SEG, { recursive: true, force: true });
   fs.mkdirSync(SEG, { recursive: true });
@@ -114,6 +145,21 @@ function srtTime(t) {
     fs.writeFileSync(list, files.map((f) => `file '${f}'`).join("\n"));
     const out = path.join(OUT, withVo ? "clew-demo-2min.mp4" : "clew-demo-2min-clean.mp4");
     ff(["-f", "concat", "-safe", "0", "-i", list, "-c", "copy", "-movflags", "+faststart", out]);
+    if (VOICE) {
+      // Place each line at its global time and lay the track under the picture.
+      let t = 0;
+      const clips = [];
+      files.forEach((f, i) => { for (const [a, , , file] of SEGMENTS[i].timed) clips.push([file, t + a]); t += dur(f); });
+      const wav = path.join(OUT, "voice.wav");
+      const args = [];
+      clips.forEach(([file]) => args.push("-i", file));
+      const fc = clips.map(([, at], j) => `[${j}:a]adelay=${Math.round(at * 1000)}:all=1[a${j}]`).join(";") +
+        `;${clips.map((_, j) => `[a${j}]`).join("")}amix=inputs=${clips.length}:normalize=0,apad=whole_dur=${t.toFixed(3)},atrim=0:${t.toFixed(3)},loudnorm=I=-16:TP=-1.5:LRA=11[out]`;
+      ff([...args, "-filter_complex", fc, "-map", "[out]", "-ar", "48000", wav]);
+      const tmp = out.replace(/\.mp4$/, ".tmp.mp4");
+      ff(["-i", out, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", tmp]);
+      fs.renameSync(tmp, out);
+    }
     if (withVo) {
       // Subtitles and a timing sheet from the real segment lengths.
       let t = 0, k = 1;
@@ -121,7 +167,7 @@ function srtTime(t) {
       files.forEach((f, i) => {
         const d = dur(f);
         sheet.push(`${srtTime(t).slice(3, 8)}  ${SEGMENTS[i].src}${SEGMENTS[i].in !== undefined ? ` ${SEGMENTS[i].in.toFixed(1)}–${SEGMENTS[i].out.toFixed(1)} s` : ""}`);
-        for (const [a, b, text] of SEGMENTS[i].vo) srt.push(`${k++}\n${srtTime(t + a)} --> ${srtTime(t + Math.min(b, d))}\n${text}\n`);
+        for (const [a, b, text] of SEGMENTS[i].timed) srt.push(`${k++}\n${srtTime(t + a)} --> ${srtTime(t + Math.min(b, d))}\n${text}\n`);
         t += d;
       });
       fs.writeFileSync(path.join(OUT, "clew-demo-2min.srt"), srt.join("\n"));
