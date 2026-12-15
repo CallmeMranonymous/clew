@@ -72,10 +72,10 @@ export default function IngestionPage() {
   const facts = done.reduce((n, j) => n + (j.facts_extracted ?? 0), 0);
 
   return (
-    <div className="px-10 pb-20 pt-8">
+    <div className="px-4 sm:px-6 lg:px-10 pb-20 pt-8">
       <header className="mb-8">
         <p className="eyebrow mb-1.5">Ingestion</p>
-        <h1 className="font-serif text-[2rem] leading-tight text-ink">Add sources</h1>
+        <h1 className="font-serif text-[1.625rem] sm:text-[2rem] leading-tight text-ink">Add sources</h1>
         <p className="mt-1 max-w-[64ch] text-[0.9375rem] text-ink-2">
           Every fact Clew extracts keeps the source id and the sentence it came from. Nothing enters the graph without one.
         </p>
@@ -157,28 +157,30 @@ export default function IngestionPage() {
         {!jobs && !error && <LoadingRows rows={5} label="Loading jobs" />}
         {jobs && jobs.length === 0 && <EmptyState title="Nothing ingested yet.">Upload a file or add a feed above.</EmptyState>}
         {jobs && jobs.length > 0 && (
+          <div className="overflow-x-auto">
           <table className="w-full text-left text-[0.875rem]">
             <thead>
               <tr className="border-b border-rule text-2xs uppercase tracking-[0.08em] text-ink-2">
                 <th className="py-2 pr-4 font-medium">Source</th>
-                <th className="py-2 pr-4 font-medium">Kind</th>
+                <th className="hidden py-2 pr-4 font-medium sm:table-cell">Kind</th>
                 <th className="py-2 pr-4 font-medium">Status</th>
                 <th className="py-2 pr-4 text-right font-medium">Facts</th>
-                <th className="py-2 text-right font-medium">Entities</th>
+                <th className="hidden py-2 text-right font-medium md:table-cell">Entities</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-rule">
               {jobs.map((j) => (
                 <tr key={j.id}>
-                  <td className="max-w-[460px] truncate py-2.5 pr-4 text-ink">{j.label}</td>
-                  <td className="py-2.5 pr-4 font-mono text-[0.75rem] text-ink-2">{j.kind}</td>
+                  <td className="max-w-[150px] truncate py-2.5 sm:max-w-[260px] lg:max-w-[460px] pr-4 text-ink">{j.label}</td>
+                  <td className="hidden py-2.5 pr-4 font-mono text-[0.75rem] text-ink-2 sm:table-cell">{j.kind}</td>
                   <td className="py-2.5 pr-4"><StatusCell job={j} /></td>
                   <td className="py-2.5 pr-4 text-right font-mono text-[0.75rem]">{j.facts_extracted ?? "—"}</td>
-                  <td className="py-2.5 text-right font-mono text-[0.75rem]">{j.entities_found ?? "—"}</td>
+                  <td className="hidden py-2.5 text-right font-mono text-[0.75rem] md:table-cell">{j.entities_found ?? "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </section>
     </div>

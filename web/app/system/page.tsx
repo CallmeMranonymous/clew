@@ -33,7 +33,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export default function SystemPage() {
   const types: EntityType[] = ["person", "organization", "fund", "event", "location", "product"];
   return (
-    <div className="mx-auto max-w-[1180px] px-10 pb-24 pt-10">
+    <div className="mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-10 pb-24 pt-10">
       <header className="mb-8 max-w-[64ch]">
         <p className="eyebrow mb-2">Clew · design system</p>
         <h1 className="font-serif text-[2.25rem] leading-tight text-ink">Calm, precise, auditable.</h1>

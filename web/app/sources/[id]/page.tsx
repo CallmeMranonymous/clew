@@ -80,11 +80,11 @@ function SourceView() {
   }, [cited, runs]);
   const firstCited = runs.findIndex((r) => r.ids.includes(CITED));
 
-  if (error) return <div className="px-10 py-10"><ErrorState message={error} onRetry={load} /></div>;
-  if (doc === undefined) return <div className="px-10 py-10"><LoadingRows rows={6} label="Loading source" /></div>;
+  if (error) return <div className="px-4 sm:px-6 lg:px-10 py-10"><ErrorState message={error} onRetry={load} /></div>;
+  if (doc === undefined) return <div className="px-4 sm:px-6 lg:px-10 py-10"><LoadingRows rows={6} label="Loading source" /></div>;
   if (doc === null)
     return (
-      <div className="px-10 py-10">
+      <div className="px-4 sm:px-6 lg:px-10 py-10">
         <EmptyState title="Source not found.">
           <span className="font-mono text-[0.75rem]">{id}</span> is not in this workspace. <Link href="/sources" className="underline">All sources</Link>.
         </EmptyState>
@@ -92,7 +92,7 @@ function SourceView() {
     );
 
   return (
-    <div className="grid grid-cols-1 gap-12 px-10 pb-20 pt-8 xl:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="grid grid-cols-1 gap-12 px-4 sm:px-6 lg:px-10 pb-20 pt-8 xl:grid-cols-[minmax(0,1fr)_420px]">
       <article>
         <p className="eyebrow mb-2">
           <Link href="/sources" className="hover:text-ink">Sources</Link> / {doc.publisher}

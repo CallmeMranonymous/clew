@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { USE_MOCKS } from "@/lib/api";
+import { WorkspaceSwitcher } from "@/components/shell/TopBar";
 
 const NAV = [
   { href: "/", label: "Overview" },
@@ -29,13 +30,18 @@ export function Wordmark() {
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ onClose }: { onClose?: () => void }) {
   const path = usePathname();
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
-    <nav aria-label="Primary" className="flex h-full w-[188px] shrink-0 flex-col border-r border-rule bg-surface">
-      <div className="flex h-14 items-center border-b border-rule px-5">
+    <nav aria-label="Primary" className="flex h-full w-[200px] shrink-0 md:w-[188px] flex-col border-r border-rule bg-surface">
+      <div className="flex h-14 items-center justify-between border-b border-rule px-5">
         <Wordmark />
+        {onClose && (
+          <button onClick={onClose} className="btn-quiet -mr-2 h-9 w-9 justify-center text-lg" aria-label="Close navigation">
+            ×
+          </button>
+        )}
       </div>
       <ul className="flex flex-col py-3">
         {NAV.map((n) => (
@@ -55,6 +61,10 @@ export function Sidebar() {
         ))}
       </ul>
       <div className="mt-auto border-t border-rule px-5 py-4">
+        {/* The top bar only has room for the workspace picker from xl up. */}
+        <div className="mb-4 xl:hidden">
+          <WorkspaceSwitcher stacked />
+        </div>
         <Link href="/system" className="text-2xs text-ink-2 hover:text-ink">
           Design system
         </Link>

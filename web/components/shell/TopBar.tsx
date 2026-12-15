@@ -94,7 +94,7 @@ function UnifiedSearch() {
   };
 
   return (
-    <div className="relative w-full max-w-[560px]">
+    <div className="relative min-w-0 flex-1">
       <label htmlFor="global-search" className="sr-only">
         Search entities or ask a question
       </label>
@@ -127,10 +127,10 @@ function UnifiedSearch() {
         aria-controls={listId}
         aria-activedescendant={open && options[cursor] ? `${listId}-${cursor}` : undefined}
         placeholder="Search an entity, or ask a question"
-        className="field w-full pr-10"
+        className="field w-full sm:pr-10"
         autoComplete="off"
       />
-      <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm border border-rule px-1.5 font-mono text-2xs text-ink-2">
+      <kbd className="pointer-events-none absolute hidden sm:block right-2.5 top-1/2 -translate-y-1/2 rounded-sm border border-rule px-1.5 font-mono text-2xs text-ink-2">
         /
       </kbd>
       {open && options.length > 0 && (
@@ -163,15 +163,15 @@ function UnifiedSearch() {
   );
 }
 
-function WorkspaceSwitcher() {
+export function WorkspaceSwitcher({ stacked = false }: { stacked?: boolean }) {
   const { workspaces, workspace, setWorkspace } = useWorkspace();
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <label className={clsx("flex text-sm", stacked ? "flex-col gap-1.5" : "items-center gap-2")}>
       <span className="eyebrow">Workspace</span>
       <select
         value={workspace?.id ?? ""}
         onChange={(e) => setWorkspace(e.target.value)}
-        className="field h-8 pr-7"
+        className={clsx("field h-8 pr-7", stacked && "w-full text-[0.8125rem]")}
         disabled={!workspaces.length}
       >
         {!workspaces.length && <option>Loading…</option>}
@@ -188,9 +188,9 @@ function WorkspaceSwitcher() {
 export function DateControl() {
   const { dateMode, setDateMode, date, setDate } = useWorkspace();
   return (
-    <fieldset className="flex items-center gap-2">
+    <fieldset className="flex min-w-0 items-center gap-2">
       <legend className="sr-only">Global date</legend>
-      <div role="radiogroup" aria-label="Date mode" className="flex h-8 overflow-hidden rounded border border-rule bg-raised">
+      <div role="radiogroup" aria-label="Date mode" className="flex h-8 shrink-0 overflow-hidden rounded border border-rule bg-raised">
         {(["as_of", "known_at"] as const).map((m) => (
           <button
             key={m}
@@ -212,7 +212,7 @@ export function DateControl() {
         aria-label={dateMode === "as_of" ? "The world as of" : "What the corpus knew at"}
         value={date ?? ""}
         onChange={(e) => setDate(e.target.value || null)}
-        className="field h-8 w-[9.5rem] font-mono text-[0.8125rem]"
+        className="field h-8 w-[8.75rem] min-w-0 font-mono sm:w-[9.5rem] text-[0.8125rem]"
       />
       {date ? (
         <button onClick={() => setDate(null)} className="btn-quiet text-2xs">
@@ -225,13 +225,22 @@ export function DateControl() {
   );
 }
 
-export function TopBar() {
+export function TopBar({ onMenu }: { onMenu?: () => void }) {
   return (
-    <header className="flex h-14 shrink-0 items-center gap-6 border-b border-rule bg-surface px-6">
-      <UnifiedSearch />
-      <div className="ml-auto flex items-center gap-5">
+    <header className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-rule bg-surface px-4 py-2 sm:px-6 lg:h-14 lg:flex-nowrap lg:py-0">
+      <div className="flex min-w-0 flex-1 items-center gap-3 lg:max-w-[560px]">
+        {onMenu && (
+          <button onClick={onMenu} className="btn-quiet -ml-1 h-9 w-9 shrink-0 justify-center md:hidden" aria-label="Open navigation">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+              <path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          </button>
+        )}
+        <UnifiedSearch />
+      </div>
+      <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 lg:ml-auto lg:w-auto lg:flex-nowrap">
         {USE_MOCKS && (
-          <span className="whitespace-nowrap rounded-sm border border-dashed border-ink-2 px-2 py-0.5 text-2xs font-medium uppercase tracking-[0.08em] text-ink-2">
+          <span className="order-last ml-auto whitespace-nowrap rounded-sm border border-dashed border-ink-2 px-2 py-0.5 text-2xs font-medium uppercase tracking-[0.08em] text-ink-2">
             Sample data
           </span>
         )}

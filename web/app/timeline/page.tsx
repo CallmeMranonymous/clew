@@ -92,7 +92,7 @@ function Scrubber({ data }: { data: TimelineResponse }) {
   return (
     <div className="relative flex min-h-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="border-b border-rule px-8 py-4">
+        <div className="border-b border-rule px-4 sm:px-8 py-4">
           <div className="flex flex-wrap items-center gap-4">
             <div role="radiogroup" aria-label="Read the graph" className="flex h-8 overflow-hidden rounded border border-rule bg-raised">
               {(["as_of", "known_at"] as const).map((m) => (
@@ -132,7 +132,7 @@ function Scrubber({ data }: { data: TimelineResponse }) {
                 <li key={d} className="relative flex w-0 flex-col items-center">
                   <span className={clsx("h-1.5 w-px", i <= idx ? "bg-ink" : "bg-ink-3")} />
                   {(i === 0 || i === dates.length - 1 || i === idx) && (
-                    <span className={clsx("absolute top-2 whitespace-nowrap font-mono text-2xs", i === idx ? "text-ink" : "text-ink-2")}>{d}</span>
+                    <span className={clsx("absolute top-2 whitespace-nowrap font-mono text-2xs", i === idx ? "text-ink" : "text-ink-2", i === 0 ? "left-0" : i === dates.length - 1 && "right-0")}>{d}</span>
                   )}
                 </li>
               ))}
@@ -147,7 +147,7 @@ function Scrubber({ data }: { data: TimelineResponse }) {
           </div>
         </div>
 
-        <section aria-label="Changes on this date" className="border-t border-rule px-8 py-5">
+        <section aria-label="Changes on this date" className="border-t border-rule px-4 sm:px-8 py-5">
           <p className="eyebrow mb-2">Changed on {fmtDate(date)}</p>
           {changes.length === 0 ? (
             <p className="text-sm text-ink-2">No dated change on this step.</p>
@@ -311,10 +311,10 @@ function TimelineInner() {
   useEffect(load, []);
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-end justify-between border-b border-rule px-8 pt-6">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 border-b border-rule px-4 pt-5 sm:px-8 sm:pt-6">
         <div>
           <p className="eyebrow mb-1.5">Timeline</p>
-          <h1 className="mb-3 font-serif text-[1.75rem] leading-tight text-ink">{view === "diff" ? "What changed between two dates" : "How the graph moved over time"}</h1>
+          <h1 className="mb-3 font-serif text-[1.375rem] leading-tight sm:text-[1.75rem] text-ink">{view === "diff" ? "What changed between two dates" : "How the graph moved over time"}</h1>
         </div>
         <Tabs tab={view} />
       </header>

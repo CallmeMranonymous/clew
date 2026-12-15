@@ -41,17 +41,17 @@ export default function Overview() {
   const publishers = new Set((sources ?? []).map((s) => s.publisher)).size;
 
   return (
-    <div className="px-10 pb-20 pt-8">
+    <div className="px-4 sm:px-6 lg:px-10 pb-20 pt-8">
       <header className="grid grid-cols-1 gap-6 border-b border-rule pb-7 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <p className="eyebrow mb-2">Workspace</p>
-          <h1 className="font-serif text-[2.5rem] leading-tight text-ink">{workspace?.name ?? "—"}</h1>
+          <h1 className="font-serif text-[1.875rem] sm:text-[2.5rem] leading-tight text-ink">{workspace?.name ?? "—"}</h1>
           <p className="mt-2 max-w-[60ch] text-[0.9375rem] text-ink-2">
             Ask a question, follow the thread, check the sentence. When the sources run out, Clew says so.
           </p>
         </div>
         {sources && (
-          <dl className="flex gap-10 self-end font-mono text-[0.75rem]">
+          <dl className="flex gap-6 self-start sm:gap-10 lg:self-end font-mono text-[0.75rem]">
             <div><dt className="text-ink-2">sources</dt><dd className="text-2xl text-ink">{sources.length}</dd></div>
             <div><dt className="text-ink-2">publishers</dt><dd className="text-2xl text-ink">{publishers}</dd></div>
             <div><dt className="text-ink-2">facts</dt><dd className="text-2xl text-ink">{facts}</dd></div>

@@ -36,11 +36,11 @@ export default function EntitiesPage() {
     .sort((a, b) => b.facts - a.facts || a.name.localeCompare(b.name));
 
   return (
-    <div className="px-10 pb-20 pt-8">
+    <div className="px-4 sm:px-6 lg:px-10 pb-20 pt-8">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow mb-1.5">Entities</p>
-          <h1 className="font-serif text-[2rem] leading-tight text-ink">Everyone and everything in the graph</h1>
+          <h1 className="font-serif text-[1.625rem] sm:text-[2rem] leading-tight text-ink">Everyone and everything in the graph</h1>
         </div>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name" aria-label="Filter entities by name" className="field w-64" />
       </header>
@@ -73,9 +73,9 @@ export default function EntitiesPage() {
           <thead>
             <tr className="border-b border-rule text-2xs uppercase tracking-[0.08em] text-ink-2">
               <th className="py-2 pr-4 font-medium">Name</th>
-              <th className="py-2 pr-4 font-medium">Type</th>
+              <th className="hidden py-2 pr-4 font-medium sm:table-cell">Type</th>
               <th className="py-2 pr-4 text-right font-medium">Facts</th>
-              <th className="py-2 font-medium">Summary</th>
+              <th className="hidden py-2 font-medium md:table-cell">Summary</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-rule">
@@ -86,10 +86,11 @@ export default function EntitiesPage() {
                     <NodeGlyph type={r.type} />
                     {r.name}
                   </Link>
+                  {r.summary && <p className="mt-1 text-[0.8125rem] leading-snug text-ink-2 md:hidden">{r.summary}</p>}
                 </td>
-                <td className="py-2.5 pr-4 text-ink-2">{TYPE_LABEL[r.type]}</td>
+                <td className="hidden py-2.5 pr-4 text-ink-2 sm:table-cell">{TYPE_LABEL[r.type]}</td>
                 <td className="py-2.5 pr-4 text-right font-mono text-[0.75rem] text-ink">{r.facts}</td>
-                <td className="py-2.5 text-ink-2">{r.summary}</td>
+                <td className="hidden py-2.5 text-ink-2 md:table-cell">{r.summary}</td>
               </tr>
             ))}
           </tbody>

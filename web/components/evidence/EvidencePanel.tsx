@@ -266,7 +266,7 @@ export function EvidencePanel(props: Props) {
           animate={{ x: 0, opacity: 1 }}
           exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { x: 24, opacity: 0 }}
           transition={PANEL}
-          className="flex h-full w-[400px] shrink-0 flex-col border-l border-rule bg-raised max-xl:absolute max-xl:inset-y-0 max-xl:right-0 max-xl:z-30 xl:w-[440px]"
+          className="flex h-full w-full shrink-0 sm:w-[400px] flex-col border-l border-rule bg-raised max-xl:absolute max-xl:inset-y-0 max-xl:right-0 max-xl:z-30 xl:w-[440px]"
         >
           <header className="flex items-start justify-between gap-3 border-b border-rule px-5 py-4">
             <div className="min-w-0">

@@ -76,7 +76,7 @@ function Finder() {
   return (
     <div className="relative flex min-h-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-end gap-4 border-b border-rule px-8 py-5">
+        <div className="flex flex-wrap items-end gap-4 border-b border-rule px-4 sm:px-8 py-5">
           <EntityPicker label="From" value={a} onChange={setA} />
           <button className="btn mb-0.5" onClick={() => (setA(b), setB(a))} disabled={!a && !b} aria-label="Swap entities">
             ⇄
@@ -85,19 +85,19 @@ function Finder() {
         </div>
 
         {!a || !b ? (
-          <div className="px-8 py-10">
+          <div className="px-4 sm:px-8 py-10">
             <EmptyState title="Pick two entities.">Clew finds the shortest sourced paths between them. Every hop links to the sentence that supports it.</EmptyState>
           </div>
         ) : loading ? (
-          <div className="px-8 py-8">
+          <div className="px-4 sm:px-8 py-8">
             <LoadingRows rows={3} label="Finding paths" />
           </div>
         ) : error ? (
-          <div className="px-8 py-8">
+          <div className="px-4 sm:px-8 py-8">
             <ErrorState message={error} />
           </div>
         ) : res && !res.paths.length ? (
-          <div className="px-8 py-10">
+          <div className="px-4 sm:px-8 py-10">
             <InsufficientEvidence title={`No sourced path connects ${a.name} and ${b.name}.`}>
               The sources in this workspace never link them, directly or through other entities. That is a finding, not an error.
             </InsufficientEvidence>
@@ -110,7 +110,7 @@ function Finder() {
                 <Legend kinds={["path"]} />
               </div>
             </div>
-            <section className="px-8 py-6" aria-label="Paths">
+            <section className="px-4 sm:px-8 py-6" aria-label="Paths">
               <p className="eyebrow mb-3">
                 {res.paths.length} shortest path{res.paths.length === 1 ? "" : "s"} · {res.paths[0].length} hop{res.paths[0].length === 1 ? "" : "s"}
               </p>
@@ -144,7 +144,7 @@ function Finder() {
 function Explore() {
   const [e, setE] = useState<EntityRef | null>(null);
   return (
-    <div className="flex min-h-0 flex-1 flex-col px-8 py-5">
+    <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-8 py-5">
       <div className="mb-4 max-w-[420px]">
         <EntityPicker label="Explore around" value={e} onChange={setE} />
       </div>
@@ -163,10 +163,10 @@ function GraphInner() {
   const tab = params.get("view") === "explore" ? "explore" : "finder";
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-end justify-between border-b border-rule px-8 pt-6">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 border-b border-rule px-4 pt-5 sm:px-8 sm:pt-6">
         <div>
           <p className="eyebrow mb-1.5">Graph</p>
-          <h1 className="mb-3 font-serif text-[1.75rem] leading-tight text-ink">{tab === "finder" ? "How are these two connected?" : "Explore a neighbourhood"}</h1>
+          <h1 className="mb-3 font-serif text-[1.375rem] leading-tight sm:text-[1.75rem] text-ink">{tab === "finder" ? "How are these two connected?" : "Explore a neighbourhood"}</h1>
         </div>
         <div role="tablist" className="flex gap-6">
           {(

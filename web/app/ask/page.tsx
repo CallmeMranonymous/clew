@@ -114,7 +114,7 @@ function AskWorkspace() {
             e.preventDefault();
             submit(draft);
           }}
-          className="flex items-end gap-4 border-b border-rule px-8 pb-4 pt-6"
+          className="flex flex-col items-stretch gap-3 border-b border-rule px-4 pb-4 pt-5 sm:flex-row sm:items-end sm:gap-4 sm:px-8 sm:pt-6"
         >
           <label className="min-w-0 flex-1">
             <span className="eyebrow mb-1.5 block">Ask Clew</span>
@@ -122,10 +122,10 @@ function AskWorkspace() {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="How is one entity connected to another? What changed? Who held a role on a date?"
-              className="w-full border-0 border-b border-transparent bg-transparent pb-1 font-serif text-[1.625rem] leading-tight text-ink placeholder:text-ink-2 focus:border-ink-2 focus:outline-none"
+              className="w-full border-0 border-b border-transparent bg-transparent pb-1 font-serif text-[1.25rem] leading-tight sm:text-[1.625rem] text-ink placeholder:text-ink-2 focus:border-ink-2 focus:outline-none"
             />
           </label>
-          <div className="flex shrink-0 items-center gap-3 pb-1.5">
+          <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-start sm:pb-1.5">
             {date && (
               <span className="font-mono text-2xs text-ink-2">
                 {dateMode}={date}
@@ -138,7 +138,7 @@ function AskWorkspace() {
         </form>
 
         {phase.kind === "idle" && (
-          <div className="grid flex-1 grid-cols-1 gap-12 overflow-auto px-8 py-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid flex-1 grid-cols-1 gap-10 overflow-auto px-4 sm:px-8 py-6 sm:py-10 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div>
               <p className="max-w-[46ch] font-serif text-[1.75rem] leading-snug text-ink">
                 Every answer is a thread you can follow back to the sentence that supports it.
@@ -182,7 +182,7 @@ function AskWorkspace() {
         )}
 
         {phase.kind === "loading" && (
-          <div className="flex flex-1 flex-col px-8 py-8">
+          <div className="flex flex-1 flex-col px-4 sm:px-8 py-8">
             <p className="eyebrow mb-3">Following the thread</p>
             <PlannerSteps steps={phase.steps} running />
             {phase.steps.length === 0 && !USE_MOCKS && <p className="mt-3 text-sm text-ink-2">Waiting for the planner…</p>}
@@ -191,7 +191,7 @@ function AskWorkspace() {
         )}
 
         {phase.kind === "error" && (
-          <div className="px-8 py-10">
+          <div className="px-4 sm:px-8 py-10">
             <ErrorState message={phase.message} onRetry={() => run(q)} />
           </div>
         )}
@@ -221,7 +221,7 @@ function AskWorkspace() {
             ) : null}
             <AnimatePresence>
               {(revealed || !hasGraph || reduced) && (
-                <motion.div key="summary" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={PANEL} className="px-8 py-7">
+                <motion.div key="summary" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={PANEL} className="px-4 sm:px-8 py-7">
                   <Summary
                     res={res}
                     model={model}

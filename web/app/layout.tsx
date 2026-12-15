@@ -4,8 +4,7 @@ import "@fontsource-variable/source-serif-4/wght-italic.css";
 import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
-import { Sidebar } from "@/components/shell/Sidebar";
-import { TopBar } from "@/components/shell/TopBar";
+import { Shell } from "@/components/shell/Shell";
 import { WorkspaceProvider } from "@/lib/workspace";
 import { WorkspaceScope } from "@/components/shell/WorkspaceScope";
 
@@ -22,15 +21,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <WorkspaceProvider>
-          <div className="flex h-full">
-            <Sidebar />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <TopBar />
-              <main id="main" className="min-h-0 flex-1 overflow-auto">
-                <WorkspaceScope>{children}</WorkspaceScope>
-              </main>
-            </div>
-          </div>
+          <Shell>
+            <WorkspaceScope>{children}</WorkspaceScope>
+          </Shell>
         </WorkspaceProvider>
       </body>
     </html>

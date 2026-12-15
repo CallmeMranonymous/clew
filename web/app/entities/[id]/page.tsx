@@ -116,17 +116,17 @@ export default function EntityPage() {
     });
   }, [profile]);
 
-  if (error) return <div className="px-10 py-10"><ErrorState message={error} onRetry={load} /></div>;
+  if (error) return <div className="px-4 sm:px-6 lg:px-10 py-10"><ErrorState message={error} onRetry={load} /></div>;
   if (profile === undefined)
     return (
-      <div className="px-10 py-10">
+      <div className="px-4 sm:px-6 lg:px-10 py-10">
         <span className="mb-6 block h-8 w-72 rounded-sm bg-sunken" />
         <LoadingRows rows={6} label="Loading entity" />
       </div>
     );
   if (profile === null)
     return (
-      <div className="px-10 py-10">
+      <div className="px-4 sm:px-6 lg:px-10 py-10">
         <EmptyState title="No entity with this id.">
           <span className="font-mono text-[0.75rem]">{id}</span> is not in this workspace&apos;s graph. <Link href="/entities" className="underline">Browse entities</Link>.
         </EmptyState>
@@ -138,21 +138,21 @@ export default function EntityPage() {
   const retiredCount = profile.facts.filter((f) => f.status === "retired").length;
 
   return (
-    <div className="px-10 pb-20 pt-8">
+    <div className="px-4 sm:px-6 lg:px-10 pb-20 pt-8">
       <header className="grid grid-cols-1 gap-6 border-b border-rule pb-6 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <p className="eyebrow mb-2 flex items-center gap-2">
             <NodeGlyph type={e.type} />
             {TYPE_LABEL[e.type]}
           </p>
-          <h1 className="font-serif text-[2.5rem] leading-tight text-ink">{e.name}</h1>
+          <h1 className="font-serif text-[1.875rem] sm:text-[2.5rem] leading-tight text-ink">{e.name}</h1>
           {e.summary && <p className="mt-2 max-w-[60ch] text-[0.9375rem] leading-relaxed text-ink-2">{e.summary}</p>}
           <p className="mt-3 font-mono text-[0.6875rem] text-ink-2">
             {e.id}
             {e.aliases.length > 0 && <> · also: {e.aliases.join(", ")}</>}
           </p>
         </div>
-        <dl className="flex gap-8 self-end font-mono text-[0.75rem]">
+        <dl className="flex gap-6 self-start sm:gap-8 lg:self-end font-mono text-[0.75rem]">
           <div>
             <dt className="text-ink-2">facts</dt>
             <dd className="text-lg text-ink">{profile.facts.length}</dd>
