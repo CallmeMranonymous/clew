@@ -20,7 +20,7 @@ RUN python3 -m venv /opt/dl \
 # API code fixes made after the bundle was published: swap in api/clew from a pinned commit of the
 # public GitHub repo, so a code-only change doesn't need a new 1 GB bundle upload. Bump CODE_REV to ship one.
 ARG CODE_REPO=CallmeMranonymous/clew
-ARG CODE_REV=f5a935299162bb275f8182270a00356ad72a75b9
+ARG CODE_REV=99d23f3296d8934661aafb992349825f2e4719ff
 RUN rm -rf /app/api/clew && mkdir -p /app/api/clew && python3 -c "import io,tarfile,urllib.request; \
 r,s='${CODE_REPO}','${CODE_REV}'; n=r.split('/')[1]; p=f'{n}-{s}/api/clew/'; \
 t=tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen(f'https://codeload.github.com/{r}/tar.gz/{s}').read())); \
