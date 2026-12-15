@@ -1,0 +1,66 @@
+[
+  {
+    "id": "src:nbr-2021-04-12-lumen-ridge-corvane",
+    "title": "Lumen Ridge leads new funding round in Corvane Holdings",
+    "publisher": "Northgate Business Review",
+    "published_at": "2021-04-12",
+    "url": "https://northgate-review.example/2021/04/lumen-ridge-corvane",
+    "body": "Lumen Ridge Capital led a new funding round in Corvane Holdings, the Veldmark-based freight group. Corvane chief executive Tomas Adebayo-Lind said the capital would fund terminal expansion. Corvane Holdings is headquartered in Veldmark."
+  },
+  {
+    "id": "src:hw-2022-09-30-halvard-brightwater",
+    "title": "Halvard Logistics takes control of Brightwater Maritime",
+    "publisher": "Harbourline Wire",
+    "published_at": "2022-09-30",
+    "url": "https://harbourline.example/wire/2022-09-30-halvard-brightwater",
+    "body": "Halvard Logistics has completed its purchase of a controlling stake in Brightwater Maritime. Brightwater operates four container vessels out of Calder Bay. Ines Varga, a director at Petrel Analytics, called the deal overdue consolidation."
+  },
+  {
+    "id": "src:cbc-2023-02-21-terminal-fire",
+    "title": "Fire halts loading at Calder Bay terminal",
+    "publisher": "Calder Bay Courier",
+    "published_at": "2023-02-21",
+    "url": "https://calderbay-courier.example/news/terminal-fire",
+    "body": "A fire at the Calder Bay container terminal halted loading for three days. Brightwater Maritime said two of its vessels were delayed. The Veldmark Port Authority opened an inquiry."
+  },
+  {
+    "id": "src:ml-2023-06-05-kesselring-ceo",
+    "title": "Corvane names Kesselring chief executive",
+    "publisher": "The Meridian Ledger",
+    "published_at": "2023-06-05",
+    "url": "https://meridian-ledger.example/business/corvane-kesselring",
+    "body": "Corvane Holdings has appointed Mira Kesselring as chief executive, replacing Tomas Adebayo-Lind, who steps down after six years. Kesselring previously ran operations at Osterlund Bank's shipping finance desk."
+  },
+  {
+    "id": "src:nbr-2023-11-02-petrel-halvard",
+    "title": "Petrel Analytics signs three-year tracking deal with Halvard",
+    "publisher": "Northgate Business Review",
+    "published_at": "2023-11-02",
+    "url": "https://northgate-review.example/2023/11/petrel-halvard",
+    "body": "Petrel Analytics will supply its Petrel Tide vessel-tracking platform to Halvard Logistics under a three-year partnership. Rafael Okonkwo-Brandt, Petrel's founder, said the deal covers the Brightwater fleet."
+  },
+  {
+    "id": "src:hw-2024-01-18-corvane-halvard",
+    "title": "Corvane completes Halvard acquisition",
+    "publisher": "Harbourline Wire",
+    "published_at": "2024-01-18",
+    "url": "https://harbourline.example/wire/2024-01-18-corvane-halvard",
+    "body": "Corvane Holdings completed its acquisition of Halvard Logistics on Thursday, bringing Brightwater Maritime's fleet under the same group. Sable Point Partners, an existing Corvane backer, did not comment."
+  },
+  {
+    "id": "src:ml-2024-03-14-fire-inquiry",
+    "title": "Port inquiry clears Brightwater over terminal fire",
+    "publisher": "The Meridian Ledger",
+    "published_at": "2024-03-14",
+    "url": "https://meridian-ledger.example/business/fire-inquiry",
+    "body": "Hana Sorvik, who chairs the Veldmark Port Authority, said the inquiry into the Calder Bay fire found no safety breach by Brightwater Maritime."
+  },
+  {
+    "id": "src:ml-2024-03-20-correction",
+    "title": "Correction: Veldmark Port Authority",
+    "publisher": "The Meridian Ledger",
+    "published_at": "2024-03-20",
+    "url": "https://meridian-ledger.example/corrections/2024-03-20",
+    "body": "Hana Sorvik is deputy chair of the Veldmark Port Authority, not its chair as previously reported."
+  }
+]

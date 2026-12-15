@@ -1,0 +1,26 @@
+[project]
+name = "clew-api"
+version = "0.1.0"
+description = "Clew: a news and intel graph on HydraDB and SelfGraph, where every answer shows its path and its sources."
+requires-python = ">=3.11"
+dependencies = [
+  "selfgraph[llm] @ git+https://github.com/hydra-db/selfgraph@c727aca62b23752b21b9812c2f202fb4d4285cda",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "python-multipart>=0.0.9",
+  "httpx>=0.27",
+  "feedparser>=6.0",
+  "pypdf>=4.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+eval = ["numpy>=1.26"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.setuptools]
+packages = ["clew"]

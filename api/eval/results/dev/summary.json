@@ -1,0 +1,109 @@
+{
+ "clew": {
+  "n": 176,
+  "acc_official": 0.75,
+  "acc_strict": 0.7272727272727273,
+  "cost_per_q": 0.004398994318181818,
+  "latency_p50_ms": 10878,
+  "latency_p95_ms": 20536,
+  "tokens_in_per_q": 31918.397727272728,
+  "errors": 0,
+  "said_insufficient": 44,
+  "false_insufficient_rate": 0.14935064935064934,
+  "by_type": {
+   "inference_query": {
+    "n": 47,
+    "acc_official": 0.9148936170212766,
+    "acc_strict": 0.8936170212765957
+   },
+   "comparison_query": {
+    "n": 57,
+    "acc_official": 0.6666666666666666,
+    "acc_strict": 0.631578947368421
+   },
+   "temporal_query": {
+    "n": 50,
+    "acc_official": 0.6,
+    "acc_strict": 0.58
+   },
+   "null_query": {
+    "n": 22,
+    "acc_official": 0.9545454545454546,
+    "acc_strict": 0.9545454545454546
+   }
+  }
+ },
+ "rag": {
+  "n": 176,
+  "acc_official": 0.5284090909090909,
+  "acc_strict": 0.5227272727272727,
+  "cost_per_q": 0.0005538844318181818,
+  "latency_p50_ms": 1627,
+  "latency_p95_ms": 3517,
+  "tokens_in_per_q": 4439.704545454545,
+  "errors": 0,
+  "said_insufficient": 91,
+  "false_insufficient_rate": 0.45454545454545453,
+  "by_type": {
+   "inference_query": {
+    "n": 47,
+    "acc_official": 0.8936170212765957,
+    "acc_strict": 0.8936170212765957
+   },
+   "comparison_query": {
+    "n": 57,
+    "acc_official": 0.38596491228070173,
+    "acc_strict": 0.3508771929824561
+   },
+   "temporal_query": {
+    "n": 50,
+    "acc_official": 0.16,
+    "acc_strict": 0.18
+   },
+   "null_query": {
+    "n": 22,
+    "acc_official": 0.9545454545454546,
+    "acc_strict": 0.9545454545454546
+   }
+  }
+ },
+ "index": {
+  "clew": {
+   "index_cost_usd": 2.0927,
+   "index_seconds": 1938.9,
+   "articles": 609,
+   "dropped": {
+    "duplicate": 95,
+    "type_mismatch": 39,
+    "verifier_rejected": 186,
+    "unknown_entity_type": 2,
+    "phrase_not_in_sentence": 37,
+    "unknown_relation": 4,
+    "self_relation": 1,
+    "unparseable_reply": 8,
+    "verifier_no_verdict": 19,
+    "bad_sentence_index": 2
+   },
+   "failed_articles": [],
+   "llm_calls_from_cache": 1,
+   "facts": 1908,
+   "entities": 3252,
+   "mentions": 5316,
+   "passages": 24153
+  },
+  "rag": {
+   "chunks": 7083,
+   "embed_model": "openai/text-embedding-3-small",
+   "index_cost_usd": 0.0385,
+   "index_seconds": 16.7
+  }
+ },
+ "config": {
+  "split": "dev",
+  "limit": null,
+  "answer_model": "openrouter/anthropic/claude-haiku-5.5",
+  "extract_model": "openrouter/anthropic/claude-haiku-5.5",
+  "verify_model": "openrouter/anthropic/claude-haiku-5.5",
+  "questions_compared": 176
+ }
+}

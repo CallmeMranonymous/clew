@@ -1,0 +1,13 @@
+# Built or downloaded; reproducible with make setup / make eval / make space
+deploy/build/
+api/data/
+api/bin/
+api/.venv/
+api/*.egg-info/
+**/__pycache__/
+web/node_modules/
+web/.next/
+web/tsconfig.tsbuildinfo
+.env
+.env.*
+!.env.example

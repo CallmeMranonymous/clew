@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Surfaces */
+  --surface: #f7f4ec;
+  --raised: #fbf9f4;
+  --sunken: #efebe1;
+  /* Ink */
+  --ink: #1c1d1f;
+  --ink-2: #4a4b4f;
+  --ink-3: #7a7a78; /* 3.9:1 on surface: non-text marks and large type only */
+  --rule: #ddd7c9;
+  /* Signal */
+  --thread: #8c6a1f; /* 4.55:1 on surface, 4.76:1 on raised. Never as text on sunken. */
+  --thread-wash: #efe6d0; /* highlight behind quoted phrases; text on it stays ink */
+  --verified: #2f6b4f;
+
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --font-sans: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--thread-wash);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--thread);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /* Small caps-style label used for section heads */
+  .eyebrow {
+    @apply font-sans text-2xs font-medium uppercase text-ink-2;
+    letter-spacing: 0.08em;
+  }
+  .rel {
+    @apply font-mono text-[0.75rem] tracking-tight;
+  }
+  .quote {
+    @apply font-serif text-[1.0625rem] leading-[1.6] text-ink;
+  }
+  .hairline {
+    @apply border-rule;
+  }
+  .field {
+    @apply h-9 rounded border border-rule bg-raised px-3 text-sm text-ink placeholder:text-ink-2;
+  }
+  .field:focus {
+    @apply border-ink-2 outline-none;
+  }
+  .btn {
+    @apply inline-flex h-8 items-center gap-2 rounded border border-rule bg-raised px-3 text-sm text-ink transition-colors;
+  }
+  .btn:hover {
+    @apply border-ink-2;
+  }
+  .btn-primary {
+    @apply inline-flex h-8 items-center gap-2 rounded border border-ink bg-ink px-3 text-sm text-raised transition-colors;
+  }
+  .btn-primary:hover {
+    @apply bg-ink-2;
+  }
+  .btn-quiet {
+    @apply inline-flex items-center gap-1.5 rounded px-1.5 py-1 text-sm text-ink-2 transition-colors;
+  }
+  .btn-quiet:hover {
+    @apply bg-sunken text-ink;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Timeline scrubber: a fine rule with an ink thumb. */
+.clew-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  background: transparent;
+}
+.clew-range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--ink-3);
+}
+.clew-range::-moz-range-track {
+  height: 1px;
+  background: var(--ink-3);
+}
+.clew-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6.5px;
+  border-radius: 9999px;
+  background: var(--raised);
+  border: 2px solid var(--ink);
+}
+.clew-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--raised);
+  border: 2px solid var(--ink);
+}
+.clew-range:focus-visible {
+  outline: 2px solid var(--thread);
+  outline-offset: 4px;
+}

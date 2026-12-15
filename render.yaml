@@ -1,0 +1,14 @@
+# Render blueprint for the Clew API (free plan). See deploy/README.md.
+services:
+  - type: web
+    name: clew-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: ./deploy/render
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false
