@@ -30,6 +30,13 @@ Nothing is re-extracted at deploy time, and the image makes no model calls until
 
 All three are off by default, so local runs and `make eval` are unaffected.
 
+If the OpenRouter key is missing or rejected (401), or the account is out of credit (402), `/ask`
+returns 503 straight away with `reason` set to `key` or `credit`. If OpenRouter stays busy or
+down through every retry, the reason is `busy`. The message says that browsing and cached answers
+still work. OpenRouter's own error text goes to the server log, not to the client. To swap the
+key: Render → clew-api → Environment → edit `OPENROUTER_API_KEY` → Save (choose
+the option that deploys, so the service picks up the new key).
+
 ## Steps (Render, free, no card)
 
 The API peaks at about 320 MB with both workspaces loaded (LLM calls go straight to OpenRouter over

@@ -39,7 +39,14 @@ async def _openrouter(kwargs: dict[str, Any]) -> dict:
     if _http is None:
         _http = httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=15.0))
     body = {**kwargs, "model": kwargs["model"].removeprefix("openrouter/"), "usage": {"include": True}}
-    r = await _http.post(OPENROUTER_URL, json=body, headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"})
+    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    if not key:
+        raise ProviderUnavailable("key", "OPENROUTER_API_KEY is not set")
+    r = await _http.post(OPENROUTER_URL, json=body, headers={"Authorization": f"Bearer {key}"})
+    if r.status_code == 401:
+        raise ProviderUnavailable("key", f"OpenRouter 401: {r.text[:300]}")
+    if r.status_code == 402:
+        raise ProviderUnavailable("credit", f"OpenRouter 402: {r.text[:300]}")
     if r.status_code == 429 or r.status_code >= 500:
         raise _Retryable(f"OpenRouter {r.status_code}: {r.text[:300]}")
     if r.status_code != 200:
@@ -147,6 +154,29 @@ class LLMError(RuntimeError):
     pass
 
 
+class ProviderUnavailable(LLMError):
+    """The model provider can't serve any request right now: no key, a rejected key,
+    no credit, or the provider stayed busy or down through every retry. Unlike a
+    bad reply, retrying the same question won't help, so the API says so plainly."""
+
+    MESSAGES = {
+        "key": "the model API key is missing or was rejected",
+        "credit": "the model account is out of credit",
+        "busy": "the model provider is busy or down; try again in a minute",
+    }
+
+    def __init__(self, reason: str, detail: str = ""):
+        super().__init__(f"{reason}: {detail}" if detail else reason)
+        self.reason = reason
+
+    @property
+    def public_message(self) -> str:
+        return (
+            f"Clew can't answer new questions right now: {self.MESSAGES.get(self.reason, self.reason)}. "
+            "Browsing the graph, sources and earlier answers still works."
+        )
+
+
 async def complete(
     model: str,
     messages: list[dict],
@@ -185,6 +215,8 @@ async def complete(
             last = e
             await asyncio.sleep(0.8 * (2**attempt))
     else:
+        if isinstance(last, (_Retryable, httpx.HTTPError)):
+            raise ProviderUnavailable("busy", str(last)) from last
         raise LLMError(f"LLM call failed after retries: {last}") from last
 
     if cache:

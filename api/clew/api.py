@@ -12,9 +12,11 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from . import llm
 from .ask import _resolve, ask
 from .config import settings
 from .docstore import DocStore
@@ -22,6 +24,7 @@ from .graph import FactRec, GraphService, View
 from .ingest import Ingestor
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("clew.api")
 
 
 class State:
@@ -117,6 +120,19 @@ GUARD = Guard()
 def _client_ip(request: Request) -> str:
     fwd = request.headers.get("x-forwarded-for", "")
     return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "?")
+
+
+@app.exception_handler(llm.ProviderUnavailable)
+async def _provider_down(request: Request, exc: llm.ProviderUnavailable):
+    # The provider's own text can echo request details; log it, don't return it.
+    log.warning("model provider unavailable (%s): %s", exc.reason, exc)
+    return JSONResponse({"detail": exc.public_message, "reason": exc.reason}, status_code=503)
+
+
+@app.exception_handler(llm.LLMError)
+async def _llm_failed(request: Request, exc: llm.LLMError):
+    log.warning("model call failed: %s", exc)
+    return JSONResponse({"detail": "The model call failed for this question. Try again, or rephrase it."}, status_code=502)
 
 
 @app.get("/health")
