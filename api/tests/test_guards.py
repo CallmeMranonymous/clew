@@ -49,3 +49,13 @@ def test_ingest_can_be_turned_off(tmp_path):
         assert r.status_code == 403
         assert "turned off" in r.json()["detail"]
         assert c.get("/health").json()["ingest_enabled"] is False
+
+
+def test_health_answers_head(tmp_path):
+    # Uptime monitors such as UptimeRobot probe with HEAD.
+    override(store="sqlite", data_dir=tmp_path)
+    from clew.api import app
+
+    with TestClient(app) as c:
+        assert c.head("/health").status_code == 200
+        assert c.get("/health").json()["ok"] is True

@@ -135,7 +135,7 @@ async def _llm_failed(request: Request, exc: llm.LLMError):
     return JSONResponse({"detail": "The model call failed for this question. Try again, or rephrase it."}, status_code=502)
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 async def health():
     cfg = settings()
     view = await S.graph.view(cfg.default_workspace)
