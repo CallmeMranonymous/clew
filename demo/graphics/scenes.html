@@ -1,0 +1,352 @@
+<!doctype html>
+<!--
+  Clew demo motion graphics. Each scene is a pure function of time: window.render(t) draws the frame at
+  t seconds, so demo/render.js can step through it frame by frame. Tokens and fonts are the app's own
+  (web/app/globals.css, web/node_modules/@fontsource-variable). Every figure here comes from
+  api/eval/results/test (see demo/SCRIPT.md, "Facts to keep straight").
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+@font-face { font-family: "Serif"; src: url("../../web/node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; }
+@font-face { font-family: "Sans"; src: url("../../web/node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Mono"; src: url("../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; }
+:root {
+  --surface: #f7f4ec; --raised: #fbf9f4; --sunken: #efebe1;
+  --ink: #1c1d1f; --ink-2: #4a4b4f; --ink-3: #7a7a78; --rule: #ddd7c9;
+  --thread: #8c6a1f; --thread-wash: #efe6d0; --verified: #2f6b4f;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--surface); color: var(--ink); font-family: "Sans"; -webkit-font-smoothing: antialiased; }
+body.clear, body.clear html { background: transparent; }
+.scene { position: absolute; inset: 0; display: none; }
+.serif { font-family: "Serif"; } .mono { font-family: "Mono"; }
+.eyebrow { font-family: "Sans"; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; font-size: 20px; color: var(--ink-2); }
+.abs { position: absolute; }
+svg { overflow: visible; }
+
+/* cold open */
+#q { left: 240px; right: 240px; top: 330px; font-family: "Serif"; font-size: 56px; line-height: 1.28; letter-spacing: -0.01em; }
+#q .caret { display: inline-block; width: 3px; height: 1em; background: var(--ink); vertical-align: -0.12em; margin-left: 2px; }
+#qmeta { left: 240px; top: 250px; }
+.card { position: absolute; width: 760px; height: 132px; background: var(--raised); border: 1.5px solid var(--rule); border-radius: 6px; padding: 22px 28px; box-shadow: 0 1px 0 var(--rule); }
+.card .stamp { font-family: "Mono"; font-size: 20px; color: var(--thread); }
+.card .title { font-family: "Serif"; font-size: 24px; color: var(--ink); margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .lines { margin-top: 14px; display: flex; gap: 10px; }
+.card .lines i { display: block; height: 8px; border-radius: 4px; background: var(--sunken); }
+#counter { right: 220px; top: 380px; text-align: right; }
+#counter .n { font-family: "Mono"; font-size: 150px; line-height: 1; color: var(--ink); font-weight: 300; }
+#counter .lab { font-family: "Mono"; font-size: 24px; color: var(--ink-2); margin-top: 18px; }
+#counter .one { font-family: "Mono"; font-size: 24px; color: var(--thread); margin-top: 6px; }
+#verdict { left: 0; right: 0; top: 440px; text-align: center; }
+#verdict .big { font-family: "Serif"; font-size: 96px; letter-spacing: -0.02em; }
+#verdict .small { font-family: "Mono"; font-size: 24px; color: var(--ink-2); margin-top: 26px; }
+
+/* title */
+#wordmark { left: 0; right: 0; top: 400px; display: flex; justify-content: center; align-items: center; gap: 36px; }
+#wordmark .name { font-family: "Serif"; font-weight: 600; font-size: 150px; letter-spacing: -0.03em; line-height: 1; }
+#tagline { left: 0; right: 0; top: 640px; text-align: center; font-family: "Serif"; font-style: normal; font-size: 40px; color: var(--ink-2); }
+
+/* tables */
+.tbl { position: absolute; left: 240px; right: 240px; }
+.tbl h2 { font-family: "Serif"; font-weight: 400; font-size: 54px; letter-spacing: -0.01em; margin-top: 14px; }
+.row { display: grid; align-items: center; border-bottom: 1.5px solid var(--rule); }
+.row .lab { font-size: 30px; color: var(--ink); }
+.row .lab small { display: block; font-size: 20px; color: var(--ink-2); margin-top: 4px; }
+.row .v { font-family: "Mono"; font-size: 40px; text-align: right; color: var(--ink-2); }
+.row .v.clew { color: var(--thread); font-weight: 500; }
+.row.head { border-bottom: 2px solid var(--ink); }
+.row.head .v { font-family: "Sans"; font-size: 20px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); }
+.row.head .v.clew { color: var(--thread); }
+.note { font-family: "Mono"; font-size: 22px; color: var(--ink-2); margin-top: 26px; }
+
+/* bars */
+.bar { position: absolute; height: 74px; }
+.bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; }
+.bar .lab { position: absolute; right: calc(100% + 28px); top: 50%; transform: translateY(-50%); font-size: 30px; white-space: nowrap; text-align: right; }
+.bar .val { position: absolute; top: 50%; transform: translateY(-50%); font-family: "Mono"; font-size: 40px; white-space: nowrap; }
+
+/* terminal */
+#term { left: 460px; right: 460px; top: 380px; height: 300px; background: var(--ink); border-radius: 10px; padding: 44px 52px; font-family: "Mono"; font-size: 34px; color: #f7f4ec; }
+#term .p { color: #c9a24a; }
+#term .dim { color: #a9a8a3; font-size: 24px; margin-top: 26px; line-height: 1.6; }
+
+/* end card */
+#end { left: 0; right: 0; top: 330px; text-align: center; }
+#end .links { font-family: "Mono"; font-size: 30px; color: var(--ink-2); margin-top: 40px; line-height: 1.7; }
+#end .built { font-size: 24px; color: var(--ink-2); margin-top: 34px; }
+#follow { left: 0; right: 0; top: 760px; text-align: center; font-family: "Serif"; font-style: italic; font-size: 44px; color: var(--thread); }
+
+/* caption overlays (transparent background) */
+.cap { position: absolute; font-family: "Mono"; font-size: 26px; color: var(--ink); background: rgba(251, 249, 244, 0.94); border: 1.5px solid var(--rule); border-radius: 6px; padding: 12px 20px; }
+.cap b { color: var(--thread); font-weight: 500; }
+.lower { position: absolute; left: 0; right: 0; bottom: 0; height: 132px; display: flex; align-items: center; justify-content: center; }
+.lower span { font-family: "Sans"; font-size: 34px; color: #fbf9f4; background: rgba(28, 29, 31, 0.86); padding: 10px 22px; border-radius: 6px; max-width: 1600px; text-align: center; line-height: 1.35; }
+</style>
+</head>
+<body>
+
+<!-- 1. Cold open -->
+<div class="scene" id="s-cold">
+  <div class="abs eyebrow" id="qmeta">MultiHop-RAG · test split · q0272</div>
+  <div class="abs" id="q"></div>
+  <div class="abs" id="stack"></div>
+  <div class="abs" id="counter"><div class="n">0</div><div class="lab">passages retrieved</div><div class="one">from 1 article</div></div>
+  <div class="abs" id="verdict"><div class="big">Insufficient information.</div><div class="small">vector RAG · k = 10 and k = 20 · same text, same model</div></div>
+  <svg class="abs" id="loose" width="1920" height="1080" style="left:0;top:0"><path d="M -20 900 C 300 880, 520 960, 760 900" fill="none" stroke="#8c6a1f" stroke-width="4" stroke-linecap="round"/></svg>
+</div>
+
+<!-- 2. Title -->
+<div class="scene" id="s-title">
+  <svg class="abs" id="tthread" width="1920" height="1080" style="left:0;top:0"><path id="tpath" d="M -20 900 C 300 880, 520 960, 760 900 C 900 860, 640 600, 640 520" fill="none" stroke="#8c6a1f" stroke-width="4" stroke-linecap="round"/></svg>
+  <div class="abs" id="wordmark">
+    <svg id="glyph" width="176" height="176" viewBox="0 0 22 22" style="color:#8c6a1f">
+      <circle class="g" cx="8" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.25" />
+      <path class="g" d="M3.5 9.5c3 1.5 6 1.5 9 0" fill="none" stroke="currentColor" stroke-width="0.9" />
+      <path class="g" d="M3.2 12.5c3 1.4 6.2 1.4 9.4-.2" fill="none" stroke="currentColor" stroke-width="0.9" />
+      <path class="g" d="M5.5 6.5c2 3 2.2 6.5.4 10" fill="none" stroke="currentColor" stroke-width="0.9" />
+      <path class="g" d="M13.6 12.8c2.4.8 3.6 2.6 6.4 2.2" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+    </svg>
+    <div class="name">Clew</div>
+  </div>
+  <div class="abs" id="tagline">Every answer is a thread back to the sentence that supports it.</div>
+</div>
+
+<!-- 4. Refusals -->
+<div class="scene" id="s-refuse">
+  <div class="tbl" style="top:150px">
+    <div class="eyebrow">MultiHop-RAG · test split · 2,380 questions</div>
+    <h2>Knowing when to stop</h2>
+    <div style="margin-top:56px">
+      <div class="row head" style="grid-template-columns: 1fr 220px 220px 220px; height:64px"><div></div><div class="v clew">Clew</div><div class="v">RAG k=20</div><div class="v">RAG k=10</div></div>
+      <div class="row r1" style="grid-template-columns: 1fr 220px 220px 220px; height:150px"><div class="lab">Refused a question with no answer<small>279 null questions · higher is better</small></div><div class="v clew">98.9%</div><div class="v">98.9%</div><div class="v">99.3%</div></div>
+      <div class="row r2" style="grid-template-columns: 1fr 220px 220px 220px; height:150px"><div class="lab">Refused a question that had an answer<small>2,101 answerable questions · lower is better</small></div><div class="v clew">13.3%</div><div class="v">27.5%</div><div class="v">39.0%</div></div>
+      <div class="row r3" style="grid-template-columns: 1fr 220px 220px 220px; height:150px; border-bottom:none"><div class="lab">Refusals that were right<small>refusal precision · higher is better</small></div><div class="v clew">49.7%</div><div class="v">32.3%</div><div class="v">25.3%</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5a. Accuracy bars -->
+<div class="scene" id="s-acc">
+  <div class="tbl" style="top:150px">
+    <div class="eyebrow">MultiHop-RAG · test split · 2,380 questions · strict accuracy</div>
+    <h2>Same text. Same model.</h2>
+  </div>
+  <div id="bars"></div>
+  <div class="abs note" style="left:240px; top:880px">official metric: 76.3% · 68.3% · 59.6%</div>
+</div>
+
+<!-- 5b. By type -->
+<div class="scene" id="s-types">
+  <div class="tbl" style="top:110px">
+    <div class="eyebrow">Strict accuracy by question type</div>
+    <h2>Where the difference is</h2>
+    <div style="margin-top:40px" id="typerows"></div>
+  </div>
+</div>
+
+<!-- 5c. Cost -->
+<div class="scene" id="s-cost">
+  <div class="tbl" style="top:190px">
+    <div class="eyebrow">Per question · the same 2,380</div>
+    <h2>What it costs</h2>
+    <div style="margin-top:56px">
+      <div class="row head" style="grid-template-columns: 1fr 260px 260px 260px; height:64px"><div></div><div class="v clew">Clew</div><div class="v">RAG k=20</div><div class="v">RAG k=10</div></div>
+      <div class="row c1" style="grid-template-columns: 1fr 260px 260px 260px; height:140px"><div class="lab">Model cost</div><div class="v clew">$0.0042</div><div class="v">$0.0010</div><div class="v">$0.0006</div></div>
+      <div class="row c2" style="grid-template-columns: 1fr 260px 260px 260px; height:140px; border-bottom:none"><div class="lab">Median latency</div><div class="v clew">10.2 s</div><div class="v">1.7 s</div><div class="v">1.6 s</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5d. make eval -->
+<div class="scene" id="s-term">
+  <div class="abs" id="term"><div><span class="p">$ </span><span id="cmd"></span><span id="tcaret" style="display:inline-block;width:18px;height:36px;background:#f7f4ec;vertical-align:-6px;margin-left:4px"></span></div>
+    <div class="dim" id="tdim">fetch · index · answer (cache off) · score<br/>→ api/eval/results/test/summary.json</div></div>
+</div>
+
+<!-- 6. End card -->
+<div class="scene" id="s-end">
+  <div class="abs" id="end">
+    <div style="display:flex;justify-content:center;align-items:center;gap:30px">
+      <svg width="120" height="120" viewBox="0 0 22 22" style="color:#8c6a1f"><circle cx="8" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M3.5 9.5c3 1.5 6 1.5 9 0M3.2 12.5c3 1.4 6.2 1.4 9.4-.2M5.5 6.5c2 3 2.2 6.5.4 10" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M13.6 12.8c2.4.8 3.6 2.6 6.4 2.2" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+      <div class="serif" style="font-weight:600;font-size:110px;letter-spacing:-0.03em;line-height:1">Clew</div>
+    </div>
+    <div class="links">clew-intel.vercel.app<br/>github.com/CallmeMranonymous/clew</div>
+    <div class="built">Built on HydraDB and SelfGraph</div>
+  </div>
+  <div class="abs" id="follow">Follow the thread.</div>
+</div>
+
+<!-- Overlays, rendered on a transparent background -->
+<div class="scene" id="s-cap"><div class="cap" id="capbox" style="right:48px; top:44px"></div></div>
+<div class="scene" id="s-lower"><div class="lower"><span id="lowertext"></span></div></div>
+
+<script>
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const SCENE = params.get("scene");
+document.getElementById("s-" + SCENE).style.display = "block";
+if (SCENE === "cap" || SCENE === "lower") { document.documentElement.style.background = "transparent"; document.body.style.background = "transparent"; }
+function dash(el, p) { const L = el.getTotalLength(); el.style.strokeDasharray = L; el.style.strokeDashoffset = L * (1 - p); }
+
+// ---------- cold open (20 s) ----------
+const Q = "Did the Sporting News report on FC Cincinnati’s achievement before The Roar | Sports Writers Blog mentioned Aston Villa’s victory over Fulham?";
+const TITLE = "Inter Miami vs FC Cincinnati live score, result, updates, highlights with Lionel Messi’s MLS playoffs on line";
+const N = 20;
+function setupCold() {
+  const st = $("#stack");
+  for (let i = 0; i < N; i++) {
+    const c = document.createElement("div");
+    c.className = "card";
+    const w = [[46, 30, 14], [38, 40, 12], [52, 22, 18], [30, 44, 16]][i % 4];
+    c.innerHTML = `<div class="stamp">mh:881a92b82b71 · Sporting News · 7 Oct 2023</div><div class="title">${TITLE}</div><div class="lines">${w.map((x) => `<i style="width:${x}%"></i>`).join("")}</div>`;
+    st.appendChild(c);
+  }
+}
+function renderCold(t) {
+  // 0-5 s: the question types itself out.
+  const typed = Math.round(Q.length * ease(prog(t, 0.3, 4.6)));
+  const qOut = prog(t, 5.0, 5.6);
+  $("#q").innerHTML = Q.slice(0, typed) + (t < 5 && Math.floor(t * 2) % 2 === 0 ? '<span class="caret"></span>' : "");
+  $("#q").style.opacity = 1 - qOut;
+  $("#q").style.transform = `translateY(${-40 * ease(qOut)}px)`;
+  $("#qmeta").style.opacity = Math.min(prog(t, 0.2, 0.8), 1 - prog(t, 12.6, 13.2));
+  // 5.4-12.4 s: twenty cards drop into a stack, one by one.
+  const cards = document.querySelectorAll(".card");
+  let landed = 0;
+  const fade = 1 - prog(t, 12.6, 13.4);
+  cards.forEach((c, i) => {
+    const t0 = 5.4 + i * 0.33;
+    const p = easeOut(prog(t, t0, t0 + 0.42));
+    if (t >= t0 + 0.42) landed++;
+    const rot = ((i * 37) % 9) - 4;
+    const x = 380 + ((i * 53) % 40) - 20, y = 300 + i * 11;
+    c.style.left = x + "px";
+    c.style.top = (y - 700 * (1 - p)) + "px";
+    c.style.transform = `rotate(${rot * 0.6}deg)`;
+    c.style.opacity = (p > 0 ? 1 : 0) * fade;
+    c.style.zIndex = i;
+  });
+  const cOn = prog(t, 5.3, 5.8) * fade;
+  $("#counter").style.opacity = cOn;
+  $("#counter .n").textContent = landed;
+  $("#counter .one").style.opacity = landed >= 2 ? 1 : 0;
+  // 13.2-19 s: the verdict.
+  const v = prog(t, 13.4, 14.2) * (1 - prog(t, 18.6, 19.2));
+  $("#verdict").style.opacity = v;
+  $("#verdict .small").style.opacity = prog(t, 14.6, 15.4);
+  // 19-20 s: a loose gold thread.
+  const th = $("#loose path");
+  dash(th, ease(prog(t, 18.9, 20)));
+  th.style.opacity = t > 18.9 ? 1 : 0;
+}
+
+// ---------- title (5 s) ----------
+function renderTitle(t) {
+  const tp = $("#tpath");
+  // The loose thread runs on and winds into the glyph.
+  dash(tp, 0.62 + 0.38 * ease(prog(t, 0, 1.1)));
+  tp.style.opacity = 1 - prog(t, 1.0, 1.6);
+  document.querySelectorAll("#glyph .g").forEach((g, i) => { dash(g, ease(prog(t, 0.8 + i * 0.18, 1.6 + i * 0.18))); });
+  $("#wordmark .name").style.opacity = prog(t, 1.7, 2.4);
+  $("#wordmark .name").style.transform = `translateX(${-14 * (1 - ease(prog(t, 1.7, 2.4)))}px)`;
+  $("#tagline").style.opacity = prog(t, 2.5, 3.3);
+}
+
+// ---------- refusals (15 s) ----------
+function renderRefuse(t) {
+  $("#s-refuse .tbl").style.opacity = prog(t, 0, 0.6);
+  const show = (sel, a) => { const p = prog(t, a, a + 0.6); const e = $(sel); e.style.opacity = p; e.style.transform = `translateY(${12 * (1 - ease(p))}px)`; };
+  show(".r1", 0.4);
+  show(".r2", 6.0);
+  show(".r3", 9.5);
+}
+
+// ---------- accuracy bars (6 s) ----------
+const BARS = [["Clew", 75.4, true], ["Vector RAG, k = 20", 68.2], ["Vector RAG, k = 10", 59.1]];
+function setupAcc() {
+  BARS.forEach(([lab, v, gold], i) => {
+    const b = document.createElement("div");
+    b.className = "bar";
+    b.style.left = "700px"; b.style.top = 440 + i * 130 + "px"; b.style.width = "980px";
+    b.innerHTML = `<div class="lab">${lab}</div><div class="fill" style="background:${gold ? "#8c6a1f" : i === 1 ? "#4a4b4f" : "#7a7a78"}"></div><div class="val" style="color:${gold ? "#8c6a1f" : "#4a4b4f"}"></div>`;
+    $("#bars").appendChild(b);
+  });
+}
+function renderAcc(t) {
+  $("#s-acc .tbl").style.opacity = prog(t, 0, 0.5);
+  document.querySelectorAll(".bar").forEach((b, i) => {
+    const p = ease(prog(t, 0.6 + i * 0.35, 2.2 + i * 0.35));
+    const v = BARS[i][1];
+    const w = 980 * (v / 100) * p;
+    b.querySelector(".fill").style.width = w + "px";
+    b.querySelector(".val").style.left = w + 24 + "px";
+    b.querySelector(".val").textContent = (v * p).toFixed(1) + "%";
+    b.style.opacity = prog(t, 0.5 + i * 0.35, 0.8 + i * 0.35);
+  });
+  $("#s-acc .note").style.opacity = prog(t, 3.0, 3.6);
+}
+
+// ---------- by type (10 s) ----------
+const TYPES = [
+  ["Inference", "769 questions", "88.7%", "88.7%", "85.8%", "tie"],
+  ["Comparison", "799 questions", "65.1%", "53.1%", "38.2%", "+12.0 pts"],
+  ["Temporal", "533 questions", "59.5%", "45.2%", "31.0%", "+14.3 pts"],
+  ["Null (no answer exists)", "279 questions", "98.9%", "98.9%", "99.3%", "tie"],
+];
+function setupTypes() {
+  const cols = "grid-template-columns: 1fr 200px 200px 200px 220px;";
+  let h = `<div class="row head" style="${cols} height:60px"><div></div><div class="v clew">Clew</div><div class="v">RAG k=20</div><div class="v">RAG k=10</div><div class="v">vs k=20</div></div>`;
+  TYPES.forEach((r, i) => {
+    h += `<div class="row tr" style="${cols} height:132px; ${i === 3 ? "border-bottom:none" : ""}"><div class="lab">${r[0]}<small>${r[1]}</small></div><div class="v clew">${r[2]}</div><div class="v">${r[3]}</div><div class="v">${r[4]}</div><div class="v" style="font-size:28px;color:${r[5].startsWith("+") ? "#8c6a1f" : "#4a4b4f"}">${r[5]}</div></div>`;
+  });
+  $("#typerows").innerHTML = h;
+}
+function renderTypes(t) {
+  $("#s-types .tbl").style.opacity = prog(t, 0, 0.5);
+  document.querySelectorAll(".tr").forEach((r, i) => { const p = prog(t, 0.5 + i * 0.5, 1.1 + i * 0.5); r.style.opacity = p; r.style.transform = `translateY(${10 * (1 - ease(p))}px)`; });
+}
+
+// ---------- cost (6 s) ----------
+function renderCost(t) {
+  $("#s-cost .tbl").style.opacity = prog(t, 0, 0.5);
+  $(".c1").style.opacity = prog(t, 0.4, 1.0);
+  $(".c2").style.opacity = prog(t, 1.4, 2.0);
+}
+
+// ---------- make eval (3 s) ----------
+function renderTerm(t) {
+  $("#term").style.opacity = prog(t, 0, 0.3);
+  const cmd = "make eval";
+  $("#cmd").textContent = cmd.slice(0, Math.round(cmd.length * prog(t, 0.3, 1.1)));
+  $("#tcaret").style.opacity = Math.floor(t * 2.5) % 2 === 0 ? 1 : 0;
+  $("#tdim").style.opacity = prog(t, 1.4, 1.9);
+}
+
+// ---------- end card (5 s) ----------
+function renderEnd(t) {
+  $("#end").style.opacity = prog(t, 0, 0.7);
+  $("#follow").style.opacity = prog(t, 1.2, 2.0);
+}
+
+// ---------- overlays ----------
+function renderCap() { $("#capbox").innerHTML = params.get("text"); }
+function renderLower() { $("#lowertext").textContent = params.get("text"); }
+
+const SCENES = {
+  cold: [setupCold, renderCold], title: [null, renderTitle], refuse: [null, renderRefuse], acc: [setupAcc, renderAcc],
+  types: [setupTypes, renderTypes], cost: [null, renderCost], term: [null, renderTerm], end: [null, renderEnd],
+  cap: [null, renderCap], lower: [null, renderLower],
+};
+const [setup, draw] = SCENES[SCENE];
+if (setup) setup();
+window.render = (t) => draw(t);
+window.ready = document.fonts.ready.then(() => { draw(0); return true; });
+</script>
+</body>
+</html>

@@ -11,3 +11,6 @@ web/tsconfig.tsbuildinfo
 .env
 .env.*
 !.env.example
+
+# Rendered demo footage (large binaries; regenerate with demo/render.js)
+demo/out/

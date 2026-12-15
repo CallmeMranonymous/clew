@@ -1,7 +1,10 @@
 # Clew: demo video
 
 **Working title:** *Follow the thread*
-**Main cut: 2:00.** That's what the brief asks for; check the submission form's limit once it's out.
+**Main cut: 2:00** (the assembled rough cut runs 1:57). That's what the brief asks for; check the submission
+form's limit once it's out. **`demo/edit.js` is the source of truth for the final timings and narration
+lines**: the tables below are the plan, and the edit trims some lines to fit. `demo/out/clew-demo-2min.srt`
+has the exact lines and times to record against.
 **Extended cut: about 3:00**, for the README and for judges who want more (see the end of this file).
 **Look:** the app's own design system: ivory paper, ink, one gold thread. Every motion graphic is built
 in the same tokens, so the film and the product look like one thing.
@@ -37,7 +40,7 @@ Ink on ivory, no logo. Near-silence, then one low tone.
 |---|---|---|
 | 0:00 | A question types itself out on an ivory page. | ON SCREEN: *"Did the Sporting News report on FC Cincinnati's achievement before The Roar \| Sports Writers Blog mentioned Aston Villa's victory over Fulham?"* Caption: *MultiHop-RAG · test split · q0272* |
 | 0:05 | **The stack.** Passage cards fall into a pile, the way vector search retrieves them. Each one lands stamped `Sporting News · 7 Oct 2023`. The counter runs 1…20. | VO: "A real question from a public benchmark. Vector search fetched twenty passages. All twenty came from the same article." |
-| 0:13 | The stack fades. One line in ink: **Insufficient information.** Small grey: *RAG, k=10 and k=20. Same text, same model.* | VO: "So it gave up. The other article was in the corpus all along: a Premier League round-up headlined about Chelsea, with Villa's win inside it." |
+| 0:13 | The stack fades. One line in ink: **Insufficient information.** Small grey: *RAG, k=10 and k=20. Same text, same model.* | VO: "So it gave up. The other article was there all along, in a round-up headlined about Chelsea." |
 | 0:19 | A loose gold thread enters from the left and stops. | (tone resolves) |
 
 ## 2. Title (0:20–0:25)
@@ -48,25 +51,22 @@ Ink on ivory, no logo. Near-silence, then one low tone.
 
 ## 3. The same question, in Clew (0:25–1:05)
 
-Screen capture of the live app, MultiHop-RAG workspace. Scripted cursor, 1080p.
+**Filmed 15 Dec 2026** (`demo/out/take-hero.mp4`, `take-hero.json`): the first uncached run of q0272 on the
+live site. It answered **Yes** with 2 sources, **2/2 claims verified**, **10.18 s** server latency (10.9 s
+on screen) and **$0.0054**, after 9 planner steps and with no drawn path. Everything below follows that
+take, not the earlier logged runs.
 
-**Timing rule:** the hero take is the first, uncached run on the live site, so the wait and the receipt
-are real. The wait is compressed in the edit and captioned with the real time from that run's receipt.
-If we ever have to film a cached retake, the receipt shows the cache (≈0 s, $0), so we don't show that
-receipt. We caption the logged real run instead.
+**Timing rule:** the wait is compressed in the edit and captioned with the real figures from this take.
+Never film or show a cached retake's receipt: it honestly reads ≈0 s and $0.
 
 | Time | Picture | Voice-over / on screen |
 |---|---|---|
-| 0:25 | The question is picked from **Try · MultiHop-RAG test questions** → "Follow the thread ↵". | VO: "Same question, same text, same model." |
-| 0:28 | "Waiting for the planner…", sped up. Caption, bottom right: ***real time 14 s · shown faster*** (use the receipt's exact figure). | VO: "Before any question, every article went into a graph: its publisher, its date, the entities it mentions, and the facts it states, each tied to its sentence." |
-| 0:34 | **The route (the graph doing the work).** Answer lands. Cut to the planner steps the app lists under it, with the gold thread drawing down through the ones that found each source: *search articles "FC Cincinnati achievement" · publisher The Sporting News* → *search articles "Aston Villa Fulham victory" · publisher The Roar* → *list articles · mentioning FC Cincinnati* → *verify 3/3 claims*. | VO: "Clew didn't search for text that looks like the question. It asked the graph for Sporting News on Cincinnati, then The Roar on Villa, bounded by date, then for every article that mentions FC Cincinnati. Vector search can only ask one thing: what looks similar." |
-| 0:44 | The answer and its **ANSWERED** badge, the two dates highlighted. | VO: "Both sources, both dates: Sporting News on the seventh of October, The Roar on the twelfth of November. So, yes." |
-| 0:50 | Click a claim marker → the evidence panel slides in → **Read in context →** → the source page scrolls to the sentence, underlined in gold. | VO: "Every claim opens the passage it rests on, and every passage opens the original article at that exact sentence." |
-| 1:00 | The verification line *3 of 3 claims verified* and the receipt: cost, time, model calls. | VO: "A verification pass checks each claim against its quote before you see it. The receipt shows the cost." |
-
-The steps on screen are the real ones from a logged run of q0272. Before filming, check that the live
-run lists the same kinds of steps (publisher-scoped searches, an entity mention list). Use whatever the
-filmed run actually shows, and change the VO to match.
+| 0:25 | The question is picked from **Try · MultiHop-RAG test questions**. Caption, top right: *live site · no cache*. | VO: "Same question. Same text, same model." |
+| 0:29 | "Waiting for the planner…", sped up. Caption: ***real wait 10.9 s · shown faster***. | VO: "Before any question, every article went into a graph: publisher, date, entities, facts." |
+| 0:33 | The answer lands, full frame: **ANSWERED**, two sources, two dates. | VO: "Both sources, both dates: Sporting News on the 7th of October, The Roar on the 12th of November. So: yes." |
+| 0:39 | Slow pan down the right-hand column: the receipt (*10.18 s · $0.0054 · 2/2 verifier passed*), then the nine planner steps as the cursor walks them: *search articles "FC Cincinnati achievement" · publisher The Sporting News* → *search articles "Aston Villa Fulham victory" · publisher The Roar* → … *list articles · publisher Sporting News, after 2023-10-01, before 2023-11-13* → … *verify 2/2 claims*. | VO: "It didn't look for text like the question. It asked for Sporting News on Cincinnati, then The Roar on Villa, bounded by date. Vector search can only ask: what looks similar?" |
+| 0:51 | Click a claim marker; the passage panel slides in. | VO: "Every claim opens the passage it rests on…" |
+| 0:59 | **Read in context →**; the original article, with the cited sentence underlined: *"FC Cincinnati won the Supporters' Shield as the regular season champion…"* | VO: "…and every passage opens the original article, at that exact sentence." |
 
 ## 4. When to stop (1:05–1:20)
 
@@ -85,7 +85,7 @@ The full table, every type, including the ones we don't win. The gold line draws
 |---|---|---|
 | 1:20 | Strict accuracy, 2,380 test questions: **Clew 75.4%** · RAG k=20 68.2% · RAG k=10 59.1%. | VO: "On the whole test split, with the same text and the same model: 75.4% against 68.2%." |
 | 1:26 | By type, all four rows, held long enough to read (Clew · RAG k=20 · RAG k=10): **Inference** 88.7 · 88.7 · 85.8 · **Comparison** 65.1 · 53.1 · 38.2 · **Temporal** 59.5 · 45.2 · 31.0 · **Null** 98.9 · 98.9 · 99.3. | VO: "On simple lookups it's a tie. On no-answer questions, a tie. The gain is all in comparisons and timelines, which is what questions about the news are." |
-| 1:36 | Cost and latency, plainly: **$0.0042 vs $0.0010 a question · 10.2 s vs 1.7 s median.** | VO: "It costs four times as much and takes six times as long: under half a cent and ten seconds for an answer you can check." |
+| 1:36 | Cost and latency, plainly: **$0.0042 vs $0.0010 a question · 10.2 s vs 1.7 s median.** | VO: "Four times the cost, six times slower: under half a cent and ten seconds, and you can check it." |
 | 1:42 | Terminal: `make eval`. | VO: "Every number reruns with one command." |
 
 ## 6. Who pays, and the close (1:45–2:00)
@@ -138,9 +138,10 @@ drawn multi-hop path was rarely what decided the answer (see below).
   7 Oct 2023). Both returned exactly `Insufficient information`.
 - The Roar's article (12 Nov 2023) is titled "City old boy has final say for Chelsea in eight-goal
   thriller, supreme Salah leads Liverpool surge".
-- In the committed eval Clew answered Yes in 14.0 s for $0.0059, with 3/3 claims verified. A logged
-  uncached rerun on 15 Dec answered the same way in 14.3 s for $0.0074, with 10 planner steps and no
-  drawn path. Answer wording varies between runs, so the VO doesn't quote it word for word.
+- In the committed eval Clew answered Yes in 14.0 s for $0.0059, with 3/3 claims verified. A local
+  uncached rerun answered Yes in 14.3 s for $0.0074 (10 steps). **The filmed live run** answered Yes in
+  10.18 s for $0.0054, 2/2 claims, 9 steps. None drew a path. Wording and step lists vary between runs,
+  so the film uses only the filmed run's figures.
 
 **Planner steps don't stream on the live site.** The API returns them with the answer. During the
 wait the screen shows "Waiting for the planner…". Don't show steps ticking in live.
